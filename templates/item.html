@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}{{ item.title }} – SplitMarket{% endblock %}
+{% block content %}
+<div class="item-detail">
+    <div class="item-header">
+        <span class="category-badge">{{ item.category.name }}</span>
+        {% if item.sold %}
+            <span class="sold-badge">SOLD</span>
+        {% endif %}
+    </div>
+    <h1>{{ item.title }}</h1>
+    <p class="description">{{ item.description }}</p>
+    <div class="item-meta">
+        <span class="price">{{ item.price }} tokens</span>
+        <span class="interests">{{ item.interests|length }} interested</span>
+        <span>Posted by {{ item.owner.username }} on {{ item.created_at.strftime('%b %d, %Y') }}</span>
+    </div>
+
+    <div class="item-actions">
+        {% if current_user.is_authenticated %}
+            <form action="{{ url_for('toggle_interest', item_id=item.id) }}" method="POST" style="display:inline;">
+                <button type="submit" class="btn {% if user_interested %}btn-secondary{% else %}btn-primary{% endif %}">
+                    {% if user_interested %}❌ Remove Interest{% else %}✅ I'm Interested{% endif %}
+                </button>
+            </form>
+            {% if current_user == item.owner %}
+                <form action="{{ url_for('mark_sold', item_id=item.id) }}" method="POST" style="display:inline;">
+                    <button type="submit" class="btn btn-warning">
+                        {% if item.sold %}Mark Available{% else %}Mark as Sold{% endif %}
+                    </button>
+                </form>
+            {% endif %}
+        {% else %}
+            <p><a href="{{ url_for('login', next=request.path) }}">Log in</a> to express interest or manage this listing.</p>
+        {% endif %}
+    </div>
+
+    <h3>Interested Users</h3>
+    <ul class="interest-list">
+        {% for interest in item.interests %}
+            <li>{{ interest.user.username }}</li>
+        {% else %}
+            <li>No one has expressed interest yet.</li>
+        {% endfor %}
+    </ul>
+
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">← Back to Browse</a>
+</div>
+{% endblock %}

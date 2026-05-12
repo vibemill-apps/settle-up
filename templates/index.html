@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Browse – SplitMarket{% endblock %}
+{% block content %}
+<div class="search-bar">
+    <form method="GET" action="{{ url_for('index') }}">
+        <input type="text" name="q" placeholder="Search listings..." value="{{ current_q }}">
+        <select name="category">
+            <option value="">All categories</option>
+            {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if current_category == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Filter</button>
+    </form>
+</div>
+
+<div class="item-grid">
+    {% for item in items %}
+        <div class="card">
+            <div class="card-header">
+                <span class="category-badge">{{ item.category.name }}</span>
+                {% if item.sold %}
+                    <span class="sold-badge">SOLD</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <h3><a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.title }}</a></h3>
+                <p class="description">{{ item.description[:100] }}{% if item.description|length > 100 %}...{% endif %}</p>
+                <div class="card-meta">
+                    <span class="price">{{ item.price }} tokens</span>
+                    <span class="interests">{{ item.interests|length }} interested</span>
+                </div>
+                <small>Posted by {{ item.owner.username }} on {{ item.created_at.strftime('%b %d, %Y') }}</small>
+            </div>
+        </div>
+    {% else %}
+        <p class="no-items">No listings yet. <a href="{{ url_for('new_item') }}">Post the first one!</a></p>
+    {% endfor %}
+</div>
+{% endblock %}
